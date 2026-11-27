@@ -750,7 +750,8 @@ def test_all_missing_y_raises(spec_dat, data_y):
 
 def test_predict_with_missing_y():
     """Test that predict() on the training data returns the y fitted by the
-    model (X scores @ y loadings) when y has missing values"""
+    model (X scores @ y loadings) when y has missing values, and that
+    X @ get_reg_vector() matches it"""
     # Random dataset with multiple targets and some partially missing, so that
     # inner regression coefficients (regression_matrix) are not 1, which the
     # existing test data (single y column) cannot illustrate
@@ -765,3 +766,6 @@ def test_predict_with_missing_y():
     fitted_y = model.fit_scores_x @ model.loadings_y.T
 
     np.testing.assert_allclose(model.predict(data_x), fitted_y, atol=1e-9)
+    np.testing.assert_allclose(
+        data_x @ model.get_reg_vector(), fitted_y, atol=1e-9
+    )
