@@ -229,8 +229,7 @@ class NipalsPLS(BaseEstimator, TransformerMixin, RegressorMixin):
 
             # There are loadings, so must deflate exactly as the fit loop
             # below does (t p' for X, t q' for Y), so that a grown model
-            # equals a direct fit. predict() would use t b q', and b is
-            # not 1 when Y has missing values.
+            # equals a direct fit.
             t_fit = self.fit_scores_x[:, :fitted_components]
             X = X - t_fit @ self.loadings_x[:, :fitted_components].T
             y = y - t_fit @ self.loadings_y[:, :fitted_components].T
@@ -840,11 +839,7 @@ class NipalsPLS(BaseEstimator, TransformerMixin, RegressorMixin):
         elif scores_x is not None:
             # if scores are present, calculate the result
             num_lvs = self.n_components
-            pred_y = (
-                scores_x[:, :num_lvs]
-                @ self.regression_matrix[:num_lvs, :num_lvs]
-                @ self.loadings_y[:, :num_lvs].T
-            )
+            pred_y = scores_x[:, :num_lvs] @ self.loadings_y[:, :num_lvs].T
         else:
             # if no scores, but X, calculate scores and re-call func
             scores_x = self.transform(X)
@@ -861,15 +856,14 @@ class NipalsPLS(BaseEstimator, TransformerMixin, RegressorMixin):
         transform() computes the scores by sequential deflation,
         t_i = (X - sum_{j<i} t_j p_j.T) @ w_i, which in matrix form is
         T = X @ W @ (I + triu(P.T @ W, 1))^-1. Hence
-        B = W @ (I + triu(P.T @ W, 1))^-1 @ diag(b) @ Q.T
-        with W = weights, P = X loadings, Q = Y loadings and b the inner
-        regression coefficients. For models fitted on complete data
-        P.T @ W is unit upper triangular, and this formula is the usual
-        W @ (P.T @ W)^-1 @ diag(b) @ Q.T, see Wold, Sjöström and Eriksson,
-        "PLS-regression: a basic tool of chemometrics", Chemometrics and
-        Intelligent Laboratory Systems 58 (2001) 109-130. For models
-        fitted with missing data P.T @ W does not have that form, and only
-        the deflation form agrees with predict().
+        B = W @ (I + triu(P.T @ W, 1))^-1 @ Q.T
+        with W = weights, P = X loadings and Q = Y loadings. For models
+        fitted on complete data P.T @ W is unit upper triangular, and this
+        formula is the usual W @ (P.T @ W)^-1 @ Q.T, see Wold, Sjöström and
+        Eriksson, "PLS-regression: a basic tool of chemometrics",
+        Chemometrics and Intelligent Laboratory Systems 58 (2001) 109-130.
+        For models fitted with missing data P.T @ W does not have that form,
+        and only the deflation form agrees with predict().
 
         Raises:
             NotFittedError: If the model has not been fit.
@@ -886,14 +880,11 @@ class NipalsPLS(BaseEstimator, TransformerMixin, RegressorMixin):
         weights = self.weights_x[:, :num_lvs]
         loadings_x = self.loadings_x[:, :num_lvs]
         loadings_y = self.loadings_y[:, :num_lvs]
-        inner_reg = self.regression_matrix[:num_lvs, :num_lvs]
 
         # Correction for the sequential deflation in transform()
         deflation = np.eye(num_lvs) + np.triu(loadings_x.T @ weights, 1)
 
-        reg_vects = (
-            weights @ np.linalg.inv(deflation) @ inner_reg @ loadings_y.T
-        )
+        reg_vects = weights @ np.linalg.inv(deflation) @ loadings_y.T
 
         return reg_vects
 
