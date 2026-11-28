@@ -746,3 +746,26 @@ def test_all_missing_y_raises(spec_dat, data_y):
 
     assert any("dropped" in str(warning.message) for warning in record)
     assert not model.__sklearn_is_fitted__()
+
+
+def test_predict_with_missing_y():
+    """Test that predict() on the training data returns the y fitted by the
+    model (X scores @ y loadings) when y has missing values, and that
+    X @ get_reg_vector() matches it"""
+    # Random dataset with multiple targets and some partially missing, so that
+    # inner regression coefficients (regression_matrix) are not 1, which the
+    # existing test data (single y column) cannot illustrate
+    rng = np.random.default_rng(27)
+    data_x = rng.normal(size=(30, 3))
+    data_y = data_x[:, :2] + 0.3 * rng.normal(size=(30, 2))
+    data_y[:10, 1] = np.nan  # 2nd target missing in 10 rows
+    data_x -= data_x.mean(axis=0)
+    data_y -= np.nanmean(data_y, axis=0)
+
+    model = NipalsPLS(n_components=2).fit(data_x, data_y)
+    fitted_y = model.fit_scores_x @ model.loadings_y.T
+
+    np.testing.assert_allclose(model.predict(data_x), fitted_y, atol=1e-9)
+    np.testing.assert_allclose(
+        data_x @ model.get_reg_vector(), fitted_y, atol=1e-9
+    )
