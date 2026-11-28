@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Package documentation open_nipals &mdash; open_nipals 2.0.1 documentation</title>
+  <title>Package documentation open_nipals &mdash; open_nipals 2.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=f5cff4aa"></script>
+      <script src="_static/documentation_options.js?v=20623aea"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -714,7 +714,7 @@ Defaults to ‘QRes’.</p></li>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="open_nipals.nipalsPLS.NipalsPLS.explained_variance_ratio_">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">explained_variance_ratio_</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">np.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">np.ndarray</span></em><a class="headerlink" href="#open_nipals.nipalsPLS.NipalsPLS.explained_variance_ratio_" title="Link to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">explained_variance_ratio_</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">(&lt;class</span> <span class="pre">'numpy.ndarray'&gt;,</span> <span class="pre">&lt;class</span> <span class="pre">'numpy.ndarray'&gt;)</span></em><a class="headerlink" href="#open_nipals.nipalsPLS.NipalsPLS.explained_variance_ratio_" title="Link to this definition"></a></dt>
 <dd><p>calculate the explained variance ratios
 for X and y arrays per fitted component</p>
 <dl class="field-list simple">
@@ -809,7 +809,7 @@ components used by the model.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="open_nipals.nipalsPLS.NipalsPLS.get_explained_variance_ratio">
-<span class="sig-name descname"><span class="pre">get_explained_variance_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_x_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">np.array</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_y_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">np.array</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#open_nipals.nipalsPLS.NipalsPLS.get_explained_variance_ratio" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_explained_variance_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_x_data:</span> <span class="pre">~numpy.array</span> <span class="pre">=</span> <span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_y_data:</span> <span class="pre">~numpy.array</span> <span class="pre">=</span> <span class="pre">None)</span> <span class="pre">-&gt;</span> <span class="pre">(&lt;class</span> <span class="pre">'numpy.ndarray'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;class</span> <span class="pre">'numpy.ndarray'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#open_nipals.nipalsPLS.NipalsPLS.get_explained_variance_ratio" title="Link to this definition"></a></dt>
 <dd><p>calculate the explained variance ratios
 for X and y arrays per fitted component</p>
 <dl class="field-list simple">
@@ -838,12 +838,25 @@ for X and y arrays per fitted component</p>
 <dt class="sig sig-object py" id="open_nipals.nipalsPLS.NipalsPLS.get_reg_vector">
 <span class="sig-name descname"><span class="pre">get_reg_vector</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">array</span></span></span><a class="headerlink" href="#open_nipals.nipalsPLS.NipalsPLS.get_reg_vector" title="Link to this definition"></a></dt>
 <dd><p>Give the user the regression vector for the model.</p>
+<p>The regression vector B satisfies y_pred = X &#64; B for complete X,
+matching predict(X).</p>
+<p>transform() computes the scores by sequential deflation,
+t_i = (X - sum_{j&lt;i} t_j p_j.T) &#64; w_i, which in matrix form is
+T = X &#64; W &#64; (I + triu(P.T &#64; W, 1))^-1. Hence
+B = W &#64; (I + triu(P.T &#64; W, 1))^-1 &#64; Q.T
+with W = weights, P = X loadings and Q = Y loadings. For models
+fitted on complete data P.T &#64; W is unit upper triangular, and this
+formula is the usual W &#64; (P.T &#64; W)^-1 &#64; Q.T, see Wold, Sjöström and
+Eriksson, “PLS-regression: a basic tool of chemometrics”,
+Chemometrics and Intelligent Laboratory Systems 58 (2001) 109-130.
+For models fitted with missing data P.T &#64; W does not have that form,
+and only the deflation form agrees with predict().</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>NotFittedError</strong> – If the model has not been fit.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The regression vector.</p>
+<dd class="field-even"><p>The regression vector (n_features_x, n_targets_y).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>np.array</p>
