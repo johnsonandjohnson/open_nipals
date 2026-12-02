@@ -9,7 +9,7 @@ description = "A package to support dimensionality reduction methods."
 readme = "README.md"
 authors = [{ name = "Niels Schlusser", email = "nschluss@its.jnj.com" }]
 license = "BSD-3-Clause"
-requires-python = ">=3.9,<3.15"
+requires-python = ">=3.9,<3.16"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
@@ -26,6 +26,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Chemistry",
@@ -63,12 +64,23 @@ local_scheme = "no-local-version"
 version_scheme = "no-guess-dev"
 
 [tool.pytest.ini_options]
-addopts = "--verbose"
+addopts = "--verbose --cov=open_nipals --cov-report=term-missing"
 norecursedirs = ["dist", "build", ".tox"]
 testpaths = ["tests"]
 # Spurious warnings from numpy 2.0.x built against Apple Accelerate on arm64 macOS.
 filterwarnings = [
     "ignore:(divide by zero|overflow|invalid value) encountered in matmul:RuntimeWarning",
+]
+
+[tool.coverage.run]
+source = ["open_nipals"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_also = [
+    "raise (ValueError|NotImplementedError|TypeError)",
 ]
 
 [tool.ruff]
@@ -89,6 +101,7 @@ env_list = [
     "py312-sklearn15",
     "py313-sklearn15",
     "py314-sklearn17",
+    "py315-sklearn17",
 ]
 
 [tool.tox.gh-actions]
@@ -98,6 +111,7 @@ python = """
 3.12: py312
 3.13: py313
 3.14: py314
+3.15: py315
 """
 
 [tool.tox.env_run_base]
@@ -155,6 +169,12 @@ deps = [
 ]
 
 [tool.tox.env."py314-sklearn17"]
+deps = [
+    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    "scikit-learn>=1.7",
+]
+
+[tool.tox.env."py315-sklearn17"]
 deps = [
     { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
     "scikit-learn>=1.7",
