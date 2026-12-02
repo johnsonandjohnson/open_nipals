@@ -107,7 +107,7 @@ Testing should begin with `pytest` and, eventually, end with `tox`.
 highlight dependency conflicts. It's *much* more expensive to run.
 
 Prior to executing `tox` the first time, you will need to have all of the
-python environments specified in the `tox.ini` file loaded. No
+python environments specified in the `[tool.tox]` section of `pyproject.toml` loaded. No
 need to build each combination, just a flat python 3.9, 3.10, 3.11, etc 
 environment will suffice; `tox` should detect that and then build from there.
 
@@ -117,7 +117,7 @@ Therefore, running `tox` is not strictly necessary for these kind of commits.
 However, if in doubt, please run `tox` locally before pushing to the public 
 repo. The github actions pipeline lives in the 
 (./github/workflows/python-app.py)-file. If new python versions are included 
-into the `tox` run, please do not only include them into the `tox.ini`, but 
+into the `tox` run, please do not only include them into the `pyproject.toml`, but 
 also in the python matrix in the workflow file.
 
 If you hit errors with `tox`, first try deleting the .tox folder.
@@ -137,7 +137,7 @@ package:
    potentially in the root of your project.
 
 2. Sometimes `tox` misses out when new dependencies are added, especially to
-   `setup.cfg` and `docs/requirements.txt`. If you find any problems with
+   `pyproject.toml` and `docs/requirements.txt`. If you find any problems with
    missing dependencies when running a command with `tox`, try to recreate the
    `tox` environment using the `-r` flag. For example, instead of:
 
