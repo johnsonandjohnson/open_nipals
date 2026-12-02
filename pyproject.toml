@@ -67,9 +67,12 @@ version_scheme = "no-guess-dev"
 addopts = "--verbose --cov=open_nipals --cov-report=term-missing"
 norecursedirs = ["dist", "build", ".tox"]
 testpaths = ["tests"]
-# Spurious warnings from numpy 2.0.x built against Apple Accelerate on arm64 macOS.
+# Spurious warnings from numpy 2.0.x built against Apple Accelerate on
+# arm64 macOS.
 filterwarnings = [
-    "ignore:(divide by zero|overflow|invalid value) encountered in matmul:RuntimeWarning",
+    "ignore:divide by zero encountered in matmul:RuntimeWarning",
+    "ignore:overflow encountered in matmul:RuntimeWarning",
+    "ignore:invalid value encountered in matmul:RuntimeWarning",
 ]
 
 [tool.coverage.run]
@@ -122,61 +125,61 @@ commands = [["pytest", "{posargs}"]]
 
 [tool.tox.env."py39-sklearn12"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.2,<1.5",
 ]
 
 [tool.tox.env."py39-sklearn15"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.5,<1.7",
 ]
 
 [tool.tox.env."py310-sklearn12"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.2,<1.5",
 ]
 
 [tool.tox.env."py310-sklearn15"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.5,<1.7",
 ]
 
 [tool.tox.env."py311-sklearn12"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.2,<1.5",
 ]
 
 [tool.tox.env."py311-sklearn15"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.5,<1.7",
 ]
 
 [tool.tox.env."py312-sklearn15"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.5,<1.7",
 ]
 
 [tool.tox.env."py313-sklearn15"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.5,<1.7",
 ]
 
 [tool.tox.env."py314-sklearn17"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.7",
 ]
 
 [tool.tox.env."py315-sklearn17"]
 deps = [
-    { replace = "ref", of = ["tool", "tox", "env_run_base", "deps"], extend = true },
+    { replace="ref", of=["tool", "tox", "env_run_base", "deps"], extend=true },
     "scikit-learn>=1.7",
 ]
 
@@ -193,21 +196,47 @@ skip_install = true
 change_dir = "{tox_root}"
 deps = []
 commands = [
-    ["python", "-c", "import shutil; [shutil.rmtree(p, True) for p in ('build', 'dist', 'docs/_build')]"],
-    ["python", "-c", "import pathlib, shutil; [shutil.rmtree(p, True) for p in pathlib.Path('src').glob('*.egg-info')]"],
+    [
+        "python", "-c",
+        """import shutil; [shutil.rmtree(p, True) \
+        for p in ('build', 'dist', 'docs/_build')]""",
+    ],
+    [
+        "python", "-c",
+        """import pathlib, shutil; [shutil.rmtree(p, True) \
+        for p in pathlib.Path('src').glob('*.egg-info')]""",
+    ],
 ]
 
 [tool.tox.env.docs]
 description = "Invoke sphinx-build to build the docs"
 deps = ["-r {tox_root}/docs/requirements.txt"]
-commands = [["sphinx-build", "--color", "-b", "html", "-d", "{tox_root}/docs/_build/doctrees", "{tox_root}/docs", "{tox_root}/docs/_build/html", "{posargs}"]]
+commands = [
+    [
+        "sphinx-build", "--color", "-b", "html",
+        "-d", "{tox_root}/docs/_build/doctrees",
+        "{tox_root}/docs", "{tox_root}/docs/_build/html", "{posargs}",
+    ],
+]
 
 [tool.tox.env.doctests]
 description = "Invoke sphinx-build to run doctests"
 deps = ["-r {tox_root}/docs/requirements.txt"]
-commands = [["sphinx-build", "--color", "-b", "doctest", "-d", "{tox_root}/docs/_build/doctrees", "{tox_root}/docs", "{tox_root}/docs/_build/doctest", "{posargs}"]]
+commands = [
+    [
+        "sphinx-build", "--color", "-b", "doctest",
+        "-d", "{tox_root}/docs/_build/doctrees",
+        "{tox_root}/docs", "{tox_root}/docs/_build/doctest", "{posargs}",
+    ],
+]
 
 [tool.tox.env.linkcheck]
 description = "Check for broken links in the documentation"
 deps = ["-r {tox_root}/docs/requirements.txt"]
-commands = [["sphinx-build", "--color", "-b", "linkcheck", "-d", "{tox_root}/docs/_build/doctrees", "{tox_root}/docs", "{tox_root}/docs/_build/linkcheck", "{posargs}"]]
+commands = [
+    [
+        "sphinx-build", "--color", "-b", "linkcheck",
+        "-d", "{tox_root}/docs/_build/doctrees",
+        "{tox_root}/docs", "{tox_root}/docs/_build/linkcheck", "{posargs}",
+    ],
+]
