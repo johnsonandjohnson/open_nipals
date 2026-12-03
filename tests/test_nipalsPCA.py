@@ -1,13 +1,15 @@
 # pylint: disable=no-member
-from typing import Tuple
-from pathlib import Path
-import pytest
 import warnings
-import pandas as pd
+from pathlib import Path
+from typing import Tuple
+
 import numpy as np
-from open_nipals.nipalsPCA import NipalsPCA
+import pandas as pd
+import pytest
+from conftest import init_scaler, nan_conc_coeff, rmse
 from sklearn.preprocessing import StandardScaler
-from conftest import nan_conc_coeff, rmse, init_scaler
+
+from open_nipals.nipalsPCA import NipalsPCA
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +22,9 @@ def data_path():
 def pca_input(data_path):
     """Fixture for input array from PCA data."""
     df_input = pd.read_excel(
-        data_path.joinpath("PCATestData.xlsx"), header=None, engine="openpyxl"
+        data_path.joinpath("PCATestData.xlsx"),
+        header=None,
+        engine="openpyxl",
     )
     return df_input.to_numpy()
 
@@ -44,7 +48,8 @@ def simca_scores_data(data_path):
         engine="openpyxl",
     )
     simca_scores = df_simca_sample_dat.to_numpy()[
-        :, 1:3
+        :,
+        1:3,
     ]  # First column is garbage index
     simca_t2 = df_simca_sample_dat.to_numpy()[:, 3:4]
     simca_dmodx_abs = df_simca_sample_dat.to_numpy()[:, 4:5]
@@ -55,7 +60,9 @@ def simca_scores_data(data_path):
 def pca_input_nan(data_path):
     """Fixture for NaN test data."""
     df_pca_input_nan = pd.read_excel(
-        data_path.joinpath("PCANanData.xlsx"), header=None, engine="openpyxl"
+        data_path.joinpath("PCANanData.xlsx"),
+        header=None,
+        engine="openpyxl",
     )
     return df_pca_input_nan.to_numpy()
 
@@ -79,7 +86,8 @@ def simca_scores_nan_data(data_path):
         engine="openpyxl",
     )
     simca_scores_nan = df_simca_sample_dat.to_numpy()[
-        :, 1:3
+        :,
+        1:3,
     ]  # First column is garbage index
     simca_t2_nan = df_simca_sample_dat.to_numpy()[:, 3:4]
     simca_dmodx_abs_nan = df_simca_sample_dat.to_numpy()[:, 4:5]
@@ -307,21 +315,21 @@ def _run_set_component_test(test_data):
     assert lin_val > 1 - 1e-6, f"Regrown scores linConc = {lin_val}"
 
     max_load_diff = np.max(
-        np.abs(model_direct.loadings - model_regrown.loadings)
+        np.abs(model_direct.loadings - model_regrown.loadings),
     )
     assert max_load_diff < 1e-9, f"Regrown load diff = {max_load_diff}"
 
     max_imd_diff = np.max(
         np.abs(
             model_direct.calc_imd(input_array=transformed_data)
-            - model_regrown.calc_imd(input_array=transformed_data)
-        )
+            - model_regrown.calc_imd(input_array=transformed_data),
+        ),
     )
     max_oomd_diff = np.max(
         np.abs(
             model_direct.calc_oomd(transformed_data)
-            - model_regrown.calc_oomd(transformed_data)
-        )
+            - model_regrown.calc_oomd(transformed_data),
+        ),
     )
     assert max_imd_diff < 1e-9, f"Regrown IMD diff = {max_imd_diff}"
     assert max_oomd_diff < 1e-9, f"Regrown OOMD diff = {max_oomd_diff}"
@@ -346,7 +354,8 @@ def _run_set_component_test(test_data):
 
         test_val = rmse(true_loadings, test_model.loadings[:, :num_lvs])
         lin_val = nan_conc_coeff(
-            true_loadings, test_model.loadings[:, :num_lvs]
+            true_loadings,
+            test_model.loadings[:, :num_lvs],
         )
         assert test_val < 1e-3, f"{label} loadings rmse = {test_val}"
         assert lin_val > 1 - 1e-5, f"{label} loadings linConc = {lin_val}"
@@ -385,7 +394,7 @@ def test_set_component(get_data, request):
     ],
 )
 def test_explained_variance_ratio(get_data, request):
-    """test explained variance ratio calculation"""
+    """Test explained variance ratio calculation"""
     test_data_dict = request.getfixturevalue(get_data)
 
     model = test_data_dict["model"][0]
@@ -438,3 +447,17 @@ def test_zero_first_column(pca_input, with_nan):
 
     assert np.all(np.isfinite(model.loadings)), "Loadings contain NaN"
     assert np.all(np.isfinite(model.fit_scores)), "Scores contain NaN"
+
+
+@pytest.mark.parametrize("metric", ["HotellingT2", "DModX"])
+@pytest.mark.parametrize("mean_centered", [True, False])
+def test_calc_limit(pca_input, metric, mean_centered):
+    """Limits are positive, finite and grow with the confidence level"""
+    _, data = init_scaler(pca_input)
+    model = NipalsPCA(n_components=2, mean_centered=mean_centered).fit(data)
+
+    limit_90 = model.calc_limit(metric=metric, alpha=0.90)
+    limit_99 = model.calc_limit(metric=metric, alpha=0.99)
+
+    assert np.isfinite(limit_90) and limit_90 > 0
+    assert np.isfinite(limit_99) and limit_99 > limit_90
